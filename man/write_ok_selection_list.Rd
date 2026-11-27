@@ -2,13 +2,14 @@
 % Please edit documentation in R/write_ok_selection_list.R
 \name{write_ok_selection_list}
 \alias{write_ok_selection_list}
-\title{Writes the sampling plan with the selection list to an Excel file.}
+\title{Writes the sampling plan with the selection list to a file.}
 \usage{
 write_ok_selection_list(
   data,
   sheet,
   filename,
   filepath,
+  file_type = "xlsx",
   column_standards = OKplan::OK_column_standards,
   calculate_sum = TRUE,
   footnote = NULL,
@@ -26,10 +27,13 @@ The sampling plan with the units to be reported.}
 The name of the Excel sheet.}
 
 \item{filename}{[\code{character(1)}]\cr
-The name of the Excel file.}
+The name of the Excel or csv file.}
 
 \item{filepath}{[\code{character(1)}]\cr
-The path to the Excel file.}
+The path to the Excel or csv file.}
+
+\item{file_type}{[\code{character(1)}]\cr
+Whether it shuld be a csv or Ecel file. Defaults to "xlsx".}
 
 \item{column_standards}{[\code{data.frame} | \code{list} | \code{character(1)}]\cr
 The column standards to be used as input for
@@ -61,7 +65,7 @@ Should a worksheet be added to an existing workbook? Defaults to
 \item{\dots}{Other arguments to be passed to \code{\link{append_sum_line}}.}
 }
 \description{
-The sampling plan is output to an Excel sheet. The list with
+The sampling plan is output to an Excel sheet or to a csv-file. The list with
     selected units is standardised and formatted in order to be submitted
     without further formatting.
 }
