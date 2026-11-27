@@ -90,6 +90,7 @@ write_ok_selection_list <- function(data,
                                     sheet,
                                     filename,
                                     filepath,
+                                    file_type,
                                     column_standards = OKplan::OK_column_standards,
                                     calculate_sum = TRUE,
                                     footnote = NULL,
@@ -97,16 +98,16 @@ write_ok_selection_list <- function(data,
                                     dbsource,
                                     add_worksheet = FALSE,
                                     ...) {
-
+  
   # PREPARE ARGUMENTS BEFORE ARGUMENT CHECKING ----
   # Remove trailing backslash or slash before testing path
   filepath <- sub("\\\\{1,2}$|/{1,2}$", "", filepath)
   dots <- list(...)
-
+  
   # ARGUMENT CHECKING ----
   # Object to store check-results
   checks <- checkmate::makeAssertCollection()
-
+  
   # Perform checks
   # data
   checkmate::assert_data_frame(data, max.rows = (1048576 - 1), max.cols = 16384, add = checks)
@@ -119,6 +120,8 @@ write_ok_selection_list <- function(data,
   if (isTRUE(add_worksheet)) {
     checkmate::assert_file_exists(file.path(filepath, filename), access = "r", add = checks)
   }
+  NVIcheckmate::assert_choice_character(file_type, choices = tools::file_ext(filename), ignore.case = TRUE,
+                                        comment = "The file type does not agree with the file extension")
   # column_standards
   # checkmate::assert(checkmate::check_class(column_standards, classes = c("data.frame")),
   #                   checkmate::check_class(column_standards, classes = c("list")),
@@ -165,10 +168,10 @@ write_ok_selection_list <- function(data,
                              add = checks)
   }
   checkmate::assert_flag(add_worksheet, add = checks)
-
+  
   # Report check-results
   checkmate::reportAssertions(checks)
-
+  
   # TRANSFORM column_standards FROM list TO data.frame
   # if (inherits(column_standards, what = "list")) {
   #   column_standards <- as.data.frame((column_standards))
@@ -187,73 +190,81 @@ write_ok_selection_list <- function(data,
   #   colnames(column_standards)[which(colnames(column_standards) == "collabel")] <- "label_1_no"
   #   colnames(column_standards)[which(colnames(column_standards) == "colwidth")] <- "colwidth_Excel"
   # }
-
-  # GENERATE EXCEL WORKBOOK ----
-  # create or load workbook
-  if (isTRUE(add_worksheet)) {
-    okwb <- openxlsx::loadWorkbook(xlsxFile = file.path(filepath, filename))
-  } else {
-    okwb <- openxlsx::createWorkbook()
-  }
-
+  
   # STANDARDIZE COLUMNS ----
   # column names
   okdata <- NVIdb::standardize_columns(data,
                                        standards = column_standards,
                                        dbsource = dbsource,
                                        property = "colnames")
-
+  
   # order columns and keep only designated columns
   okdata <- NVIdb::standardize_columns(data = okdata,
                                        standards = column_standards,
                                        dbsource = dbsource,
                                        property = "colorder", exclude = TRUE)
-
-  # INCLUDE EXTRA INFORMATION ----
-  # Append sum
-  if (isTRUE(calculate_sum)) {
-    if ("column" %in% names(dots)) {
-      column <- dots$column
-      } else {column <- "ant_prover"}
-    column <- intersect(column, colnames(data))
-    if (length(column) > 0) {
-      okdata <- append_sum_line(data = okdata, column = column, position = "left")
+  
+  # SAVE CSV FILE ----
+  if (tolower(file_type) == "csv") {
+    write.csv2(okdata, 
+               file = file.path(filepath, filename))
+  }
+  
+  if (tolower(file_type) == "excel") {
+    # GENERATE EXCEL WORKBOOK ----
+    # create or load workbook
+    if (isTRUE(add_worksheet)) {
+      okwb <- openxlsx::loadWorkbook(xlsxFile = file.path(filepath, filename))
+    } else {
+      okwb <- openxlsx::createWorkbook()
     }
+    
+    # INCLUDE EXTRA INFORMATION ----
+    # Append sum
+    if (isTRUE(calculate_sum)) {
+      if ("column" %in% names(dots)) {
+        column <- dots$column
+      } else {column <- "ant_prover"}
+      column <- intersect(column, colnames(data))
+      if (length(column) > 0) {
+        okdata <- append_sum_line(data = okdata, column = column, position = "left")
+      }
+    }
+    
+    # Append date generated
+    okdata <- append_date_generated_line(okdata)
+    
+    
+    # Append footnote
+    if (!is.null(footnote)) {
+      okdata <- NVIpretty::append_text_line(okdata,
+                                            text = footnote,
+                                            empty_rows = 2)
+    }
+    
+    # STYLE EXCEL SHEET ----
+    NVIpretty::add_formatted_worksheet(data = okdata,
+                                       workbook = okwb,
+                                       sheet = sheet,
+                                       wrapHeadlineText = TRUE,
+                                       collabels = TRUE,
+                                       colwidths = TRUE,
+                                       standards = column_standards,
+                                       dbsource = dbsource)
+    
+    if (isTRUE(calculate_sum)) {
+      style_sum_line(workbook = okwb, sheet = sheet, data = okdata)
+    }
+    
+    if (!is.null(footnote)) {
+      NVIpretty::style_text_line(workbook = okwb, sheet = sheet, data = okdata,
+                                 text = footnote,
+                                 wrap_text = TRUE,
+                                 merge_cells = TRUE,
+                                 heights = footnote_heights)
+    }
+    
+    # SAVE EXCEL WORKBOOK ----
+    openxlsx::saveWorkbook(wb = okwb, file = file.path(filepath, filename), overwrite = TRUE)
   }
-
-  # Append date generated
-  okdata <- append_date_generated_line(okdata)
-
-
-  # Append footnote
-  if (!is.null(footnote)) {
-    okdata <- NVIpretty::append_text_line(okdata,
-                                          text = footnote,
-                                          empty_rows = 2)
-  }
-
-  # STYLE EXCEL SHEET ----
-  NVIpretty::add_formatted_worksheet(data = okdata,
-                                     workbook = okwb,
-                                     sheet = sheet,
-                                     wrapHeadlineText = TRUE,
-                                     collabels = TRUE,
-                                     colwidths = TRUE,
-                                     standards = column_standards,
-                                     dbsource = dbsource)
-
-  if (isTRUE(calculate_sum)) {
-    style_sum_line(workbook = okwb, sheet = sheet, data = okdata)
-  }
-
-  if (!is.null(footnote)) {
-    NVIpretty::style_text_line(workbook = okwb, sheet = sheet, data = okdata,
-                               text = footnote,
-                               wrap_text = TRUE,
-                               merge_cells = TRUE,
-                               heights = footnote_heights)
-  }
-
-  # SAVE EXCEL WORKBOOK ----
-  openxlsx::saveWorkbook(wb = okwb, file = file.path(filepath, filename), overwrite = TRUE)
 }
