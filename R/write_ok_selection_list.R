@@ -209,11 +209,10 @@ write_ok_selection_list <- function(data,
   # SAVE CSV FILE ----
   if (tolower(file_type) == "csv") {
     # column labels
-    mt_labels <- NVIdb::standardize_columns(data = okdata,
-                                            standards = column_standards,
-                                            dbsource = dbsource,
-                                            property = "collabels")
-    colnames(okdata) <- labels
+    colnames(okdata)  <- NVIdb::standardize_columns(data = okdata,
+                                                    standards = column_standards,
+                                                    dbsource = dbsource,
+                                                    property = "collabels")
     write.csv2(okdata,
                file = file.path(filepath, filename))
   }
