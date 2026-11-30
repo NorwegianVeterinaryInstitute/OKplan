@@ -63,7 +63,7 @@
 #' @param filepath [\code{character(1)}]\cr
 #'     The path to the Excel or csv file.
 #' @param file_type [\code{character(1)}]\cr
-#'     Whether it shuld be a csv or Ecel file. Defaults to "xlsx".
+#'     Whether it should be a "csv" or "xlsx" (Excel) file. Defaults to "xlsx".
 #' @param column_standards [\code{data.frame} | \code{list} | \code{character(1)}]\cr
 #' The column standards to be used as input for
 #'     \ifelse{html}{\code{\link[NVIdb]{standardize_columns}}}{\code{NVIdb::standardize_columns}}
