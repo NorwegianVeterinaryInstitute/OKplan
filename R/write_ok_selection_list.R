@@ -100,16 +100,16 @@ write_ok_selection_list <- function(data,
                                     dbsource,
                                     add_worksheet = FALSE,
                                     ...) {
-
+  
   # PREPARE ARGUMENTS BEFORE ARGUMENT CHECKING ----
   # Remove trailing backslash or slash before testing path
   filepath <- sub("\\\\{1,2}$|/{1,2}$", "", filepath)
   dots <- list(...)
-
+  
   # ARGUMENT CHECKING ----
   # Object to store check-results
   checks <- checkmate::makeAssertCollection()
-
+  
   # Perform checks
   # data
   checkmate::assert_data_frame(data, max.rows = (1048576 - 1), max.cols = 16384, add = checks)
@@ -170,10 +170,10 @@ write_ok_selection_list <- function(data,
                              add = checks)
   }
   checkmate::assert_flag(add_worksheet, add = checks)
-
+  
   # Report check-results
   checkmate::reportAssertions(checks)
-
+  
   # TRANSFORM column_standards FROM list TO data.frame
   # if (inherits(column_standards, what = "list")) {
   #   column_standards <- as.data.frame((column_standards))
@@ -192,32 +192,32 @@ write_ok_selection_list <- function(data,
   #   colnames(column_standards)[which(colnames(column_standards) == "collabel")] <- "label_1_no"
   #   colnames(column_standards)[which(colnames(column_standards) == "colwidth")] <- "colwidth_Excel"
   # }
-
+  
   # STANDARDIZE COLUMNS ----
   # column names
   okdata <- NVIdb::standardize_columns(data,
                                        standards = column_standards,
                                        dbsource = dbsource,
                                        property = "colnames")
-
+  
   # order columns and keep only designated columns
   okdata <- NVIdb::standardize_columns(data = okdata,
                                        standards = column_standards,
                                        dbsource = dbsource,
                                        property = "colorder", exclude = TRUE)
-
+  
   # SAVE CSV FILE ----
   if (tolower(file_type) == "csv") {
-  # column labels
-  okdata <- NVIdb::standardize_columns(data = okdata,
-                                       standards = column_standards,
-                                       dbsource = dbsource,
-                                       property = "collabels")
-    
+    # column labels
+    mt_labels <- NVIdb::standardize_columns(data = okdata,
+                                            standards = column_standards,
+                                            dbsource = dbsource,
+                                            property = "collabels")
+    colnames(okdata) <- labels
     write.csv2(okdata,
                file = file.path(filepath, filename))
   }
-
+  
   if (tolower(file_type) == "xlsx") {
     # GENERATE EXCEL WORKBOOK ----
     # create or load workbook
@@ -226,7 +226,7 @@ write_ok_selection_list <- function(data,
     } else {
       okwb <- openxlsx::createWorkbook()
     }
-
+    
     # INCLUDE EXTRA INFORMATION ----
     # Append sum
     if (isTRUE(calculate_sum)) {
@@ -238,18 +238,18 @@ write_ok_selection_list <- function(data,
         okdata <- append_sum_line(data = okdata, column = column, position = "left")
       }
     }
-
+    
     # Append date generated
     okdata <- append_date_generated_line(okdata)
-
-
+    
+    
     # Append footnote
     if (!is.null(footnote)) {
       okdata <- NVIpretty::append_text_line(okdata,
                                             text = footnote,
                                             empty_rows = 2)
     }
-
+    
     # STYLE EXCEL SHEET ----
     NVIpretty::add_formatted_worksheet(data = okdata,
                                        workbook = okwb,
@@ -259,11 +259,11 @@ write_ok_selection_list <- function(data,
                                        colwidths = TRUE,
                                        standards = column_standards,
                                        dbsource = dbsource)
-
+    
     if (isTRUE(calculate_sum)) {
       style_sum_line(workbook = okwb, sheet = sheet, data = okdata)
     }
-
+    
     if (!is.null(footnote)) {
       NVIpretty::style_text_line(workbook = okwb, sheet = sheet, data = okdata,
                                  text = footnote,
@@ -271,7 +271,7 @@ write_ok_selection_list <- function(data,
                                  merge_cells = TRUE,
                                  heights = footnote_heights)
     }
-
+    
     # SAVE EXCEL WORKBOOK ----
     openxlsx::saveWorkbook(wb = okwb, file = file.path(filepath, filename), overwrite = TRUE)
   }
