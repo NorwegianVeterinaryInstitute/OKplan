@@ -180,7 +180,8 @@ write_ok_selection_list <- function(data,
                                                     dbsource = dbsource,
                                                     property = "collabels")
     write.csv2(okdata,
-               file = file.path(filepath, filename))
+               file = file.path(filepath, filename),
+               row.names = FALSE)
   }
   
   if (tolower(file_type) == "xlsx") {
