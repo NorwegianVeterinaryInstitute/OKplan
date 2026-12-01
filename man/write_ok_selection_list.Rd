@@ -6,7 +6,7 @@
 \usage{
 write_ok_selection_list(
   data,
-  sheet,
+  sheet = NULL,
   filename,
   filepath,
   file_type = "xlsx",
@@ -24,7 +24,7 @@ write_ok_selection_list(
 The sampling plan with the units to be reported.}
 
 \item{sheet}{[\code{character(1)}]\cr
-The name of the Excel sheet.}
+The name of the Excel sheet. Defaults to \code{NULL}.}
 
 \item{filename}{[\code{character(1)}]\cr
 The name of the Excel or csv file.}
@@ -33,7 +33,7 @@ The name of the Excel or csv file.}
 The path to the Excel or csv file.}
 
 \item{file_type}{[\code{character(1)}]\cr
-Whether it shuld be a csv or Ecel file. Defaults to "xlsx".}
+Whether it should be a "csv" or "xlsx" (Excel) file. Defaults to "xlsx".}
 
 \item{column_standards}{[\code{data.frame} | \code{list} | \code{character(1)}]\cr
 The column standards to be used as input for

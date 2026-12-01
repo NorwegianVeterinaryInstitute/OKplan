@@ -57,7 +57,7 @@
 #' @param data [\code{data.frame}]\cr
 #'     The sampling plan with the units to be reported.
 #' @param sheet [\code{character(1)}]\cr
-#'     The name of the Excel sheet.
+#'     The name of the Excel sheet. Defaults to \code{NULL}.
 #' @param filename [\code{character(1)}]\cr
 #'     The name of the Excel or csv file.
 #' @param filepath [\code{character(1)}]\cr
@@ -89,7 +89,7 @@
 #' @export
 #'
 write_ok_selection_list <- function(data,
-                                    sheet,
+                                    sheet = NULL,
                                     filename,
                                     filepath,
                                     file_type = "xlsx",
@@ -100,23 +100,20 @@ write_ok_selection_list <- function(data,
                                     dbsource,
                                     add_worksheet = FALSE,
                                     ...) {
-  
+
   # PREPARE ARGUMENTS BEFORE ARGUMENT CHECKING ----
   # Remove trailing backslash or slash before testing path
   filepath <- sub("\\\\{1,2}$|/{1,2}$", "", filepath)
   dots <- list(...)
-  
+
   # ARGUMENT CHECKING ----
   # Object to store check-results
   checks <- checkmate::makeAssertCollection()
-  
+
   # Perform checks
   # data
   checkmate::assert_data_frame(data, max.rows = (1048576 - 1), max.cols = 16384, add = checks)
   # filename and filepath
-  NVIcheckmate::assert_character(sheet, len = 1, min.chars = 1, max.chars = 31,
-                                 comment = "Remark that sheet names can be at most 31 characters",
-                                 add = checks)
   checkmate::assert_string(filename, min.chars = 1, add = checks)
   checkmate::assert_directory_exists(filepath, add = checks)
   if (isTRUE(add_worksheet)) {
@@ -124,6 +121,12 @@ write_ok_selection_list <- function(data,
   }
   NVIcheckmate::assert_choice_character(file_type, choices = tools::file_ext(filename), ignore.case = TRUE,
                                         comment = "The file type does not agree with the file extension")
+
+  if (file_type == "xlsx") {
+  NVIcheckmate::assert_character(sheet, len = 1, min.chars = 1, max.chars = 31,
+                                 comment = "Remark that sheet names can be at most 31 characters",
+                                 add = checks)
+  }
   # column_standards
   checkmate::assert(checkmate::check_class(column_standards, classes = c("data.frame")),
                     checkmate::check_class(column_standards, classes = c("list")),
@@ -154,10 +157,10 @@ write_ok_selection_list <- function(data,
                              add = checks)
   }
   checkmate::assert_flag(add_worksheet, add = checks)
-  
+
   # Report check-results
   checkmate::reportAssertions(checks)
-  
+
 
   # STANDARDIZE COLUMNS ----
   # column names
@@ -165,17 +168,17 @@ write_ok_selection_list <- function(data,
                                        standards = column_standards,
                                        dbsource = dbsource,
                                        property = "colnames")
-  
+
   # order columns and keep only designated columns
   okdata <- NVIdb::standardize_columns(data = okdata,
                                        standards = column_standards,
                                        dbsource = dbsource,
                                        property = "colorder", exclude = TRUE)
-  
+
   # SAVE CSV FILE ----
   if (tolower(file_type) == "csv") {
     # column labels
-    colnames(okdata)  <- NVIdb::standardize_columns(data = okdata,
+    colnames(okdata) <- NVIdb::standardize_columns(data = okdata,
                                                     standards = column_standards,
                                                     dbsource = dbsource,
                                                     property = "collabels")
@@ -183,7 +186,7 @@ write_ok_selection_list <- function(data,
                file = file.path(filepath, filename),
                row.names = FALSE)
   }
-  
+
   if (tolower(file_type) == "xlsx") {
     # GENERATE EXCEL WORKBOOK ----
     # create or load workbook
@@ -192,7 +195,7 @@ write_ok_selection_list <- function(data,
     } else {
       okwb <- openxlsx::createWorkbook()
     }
-    
+
     # INCLUDE EXTRA INFORMATION ----
     # Append sum
     if (isTRUE(calculate_sum)) {
@@ -204,18 +207,18 @@ write_ok_selection_list <- function(data,
         okdata <- append_sum_line(data = okdata, column = column, position = "left")
       }
     }
-    
+
     # Append date generated
     okdata <- append_date_generated_line(okdata)
-    
-    
+
+
     # Append footnote
     if (!is.null(footnote)) {
       okdata <- NVIpretty::append_text_line(okdata,
                                             text = footnote,
                                             empty_rows = 2)
     }
-    
+
     # STYLE EXCEL SHEET ----
     NVIpretty::add_formatted_worksheet(data = okdata,
                                        workbook = okwb,
@@ -225,11 +228,11 @@ write_ok_selection_list <- function(data,
                                        colwidths = TRUE,
                                        standards = column_standards,
                                        dbsource = dbsource)
-    
+
     if (isTRUE(calculate_sum)) {
       style_sum_line(workbook = okwb, sheet = sheet, data = okdata)
     }
-    
+
     if (!is.null(footnote)) {
       NVIpretty::style_text_line(workbook = okwb, sheet = sheet, data = okdata,
                                  text = footnote,
@@ -237,7 +240,7 @@ write_ok_selection_list <- function(data,
                                  merge_cells = TRUE,
                                  heights = footnote_heights)
     }
-    
+
     # SAVE EXCEL WORKBOOK ----
     openxlsx::saveWorkbook(wb = okwb, file = file.path(filepath, filename), overwrite = TRUE)
   }
