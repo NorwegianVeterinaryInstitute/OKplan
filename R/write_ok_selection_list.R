@@ -125,22 +125,6 @@ write_ok_selection_list <- function(data,
   NVIcheckmate::assert_choice_character(file_type, choices = tools::file_ext(filename), ignore.case = TRUE,
                                         comment = "The file type does not agree with the file extension")
   # column_standards
-  # checkmate::assert(checkmate::check_class(column_standards, classes = c("data.frame")),
-  #                   checkmate::check_class(column_standards, classes = c("list")),
-  #                   add = checks)
-  # if (inherits(column_standards, what = "list")) {
-  #   lengths_standard <- lengths(column_standards)
-  #   NVIcheckmate::assert_integer(lengths_standard, lower = lengths_standard[1], upper = lengths_standard[1],
-  #                                min.len = 3, max.len = 6,
-  #                                comment = "When input as a list, all elements must have the same length",
-  #                                add = checks)
-  #
-  #   checkmate::assert_subset(names(column_standards), choices = c("table_db", "colname_db", "colname", "collabel", "colwidth", "colorder"),
-  #                            add = checks)
-  # }
-  # if (inherits(column_standards, what = "data.frame")) {
-  #   checkmate::assert_data_frame(column_standards, min.rows = 1, min.cols = 6, add = checks)
-  # }
   checkmate::assert(checkmate::check_class(column_standards, classes = c("data.frame")),
                     checkmate::check_class(column_standards, classes = c("list")),
                     checkmate::check_class(column_standards, classes = c("character")),
@@ -174,25 +158,7 @@ write_ok_selection_list <- function(data,
   # Report check-results
   checkmate::reportAssertions(checks)
   
-  # TRANSFORM column_standards FROM list TO data.frame
-  # if (inherits(column_standards, what = "list")) {
-  #   column_standards <- as.data.frame((column_standards))
-  #
-  #   if (!"table_db" %in% colnames(column_standards)) {
-  #     column_standards$table_db <- dbsource
-  #   }
-  #
-  #   if (!"colname_db" %in% colnames(column_standards)) {
-  #     column_standards$colname_db <- column_standards$colname
-  #   }
-  #
-  #   if (!"colorder" %in% colnames(column_standards)) {
-  #     column_standards$colorder <- c(1:dim(column_standards)[1])
-  #   }
-  #   colnames(column_standards)[which(colnames(column_standards) == "collabel")] <- "label_1_no"
-  #   colnames(column_standards)[which(colnames(column_standards) == "colwidth")] <- "colwidth_Excel"
-  # }
-  
+
   # STANDARDIZE COLUMNS ----
   # column names
   okdata <- NVIdb::standardize_columns(data,
