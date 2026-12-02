@@ -46,7 +46,8 @@ Set "browser" for the default browser or "viewer" for the R studio
 \ifelse{html}{\code{\link[NVIbatch:output_rendered]{NVIbatch::output_rendered}}}{\code{NVIbatch::output_rendered}}.}
 }
 \value{
-Generates an html-file with the results of the checks to be displayed in the browser.
+Generates an html-file with the results of the checks to be
+    displayed in the browser.
 }
 \description{
 Standard checks by performing descriptive statistics of
