@@ -182,9 +182,9 @@ write_ok_selection_list <- function(data,
                                                     standards = column_standards,
                                                     dbsource = dbsource,
                                                     property = "collabels")
-    write.csv2(okdata,
-               file = file.path(filepath, filename),
-               row.names = FALSE)
+    utils::write.csv2(okdata,
+                      file = file.path(filepath, filename),
+                      row.names = FALSE)
   }
 
   if (tolower(file_type) == "xlsx") {
