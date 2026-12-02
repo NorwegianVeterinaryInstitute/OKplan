@@ -1,7 +1,7 @@
 Package: OKplan
 Title: Tools to facilitate the Planning of the annual Surveillance Programmes
-Version: 0.9.2
-Date: 2026-11-17
+Version: 0.10.0
+Date: 2026-12-02
 Authors@R: 
   c(person(given = "Petter",
            family = "Hopp",
@@ -24,6 +24,7 @@ Imports:
     dplyr,
     openxlsx,
     stats,
+    utils,
     NVIbatch (>= 0.4.0),
     NVIcheckmate (>= 0.7.3),
     NVIdb (>= 0.13.1),
@@ -40,7 +41,6 @@ Suggests:
     R.rsp,
     testthat,
     usethis,
-    utils,
     NVIpackager,
     NVIrpackages
 Remotes: 

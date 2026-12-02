@@ -120,6 +120,40 @@ test_that("write_ok_selection_list, column_standards is file", {
 
 })
 
+test_that("write_ok_selection_list, write to csv", {
+
+  td <- tempdir()
+
+  # Make example data
+  x <- data.frame(
+    list("ok_aar" = 2027, "ok_programkode" = "1010101", "rapport" = "Brucellose hos smafe",
+         "komnr" = "0301", "kommune" = "Oslo",
+         "eier_lokalitetnr" = "3030303030", "orgnr" = "999999999", "eier_lokalitet" = "XXX XXXXX",
+         "postnr" = "0468", "poststed" = "OSLO",
+         "annen_aktorrolle" = NA, "annen_aktortype" = NA, "annen_aktornr" = NA, "annen_aktor" = NA,
+         "art" = NA, "driftsform" = NA, "kategori" = NA,
+         "provemateriale" = NA,
+         "ant_prover" = 26, "status" = "Selektert", "prioritet_av_reserve" = NA))
+
+  write_ok_selection_list(data = x,
+                          filename = "oktest.csv",
+                          filepath = td,
+                          file_type = "csv",
+                          dbsource = "mt_herd_standard_csv")
+
+  expect_true(checkmate::check_file_exists(file.path(td, "oktest.csv")))
+
+  y <- read.csv2(file = file.path(td, "oktest.csv"))
+  expect_identical(colnames(y),
+                   c("ok_aar", "MT_programID", "rapport", "kommunenr", "kommune",
+                   "produsentnr", "foretaksnr", "virksomhet", "postnr", "poststed",
+                   "annen_aktorrolle", "annen_aktortype", "annen_aktornr", "annen_aktor",
+                   "art", "driftsform", "kategori",
+                   "provemateriale", "antall_prover", "status", "prioritet_av_reserve"))
+  expect_equal(y[1, "antall_prover"], 26)
+
+})
+
 
 test_that("Errors for write_ok_selection_list", {
   td <- tempdir()

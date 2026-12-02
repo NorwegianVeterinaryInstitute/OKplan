@@ -10,17 +10,22 @@ A data frame with 14 variables:
   \item{db}{the database, either OK_planlegging or OK_kontroll}
   \item{table_db}{name of source table / data frame}
   \item{colname_db}{name of variable in source table}
-  \item{colname}{name of variable in working table, usually the same as in source table}
-  \item{label_1_no}{label (column name) used when writing to Excel, one line header. Generated from label_no and spec_no. For OK-planning
+  \item{colname}{name of variable in working table, usually the same as in
+        source table}
+  \item{label_1_no}{label (column name) used when writing to Excel, one line
+        header. Generated from label_no and spec_no. For OK-planning
         usually the same as label_no}
   \item{label_no}{label in short form}
   \item{spec_no}{specification of label}
-  \item{label_1_en}{English label (column name) used when writing to Excel, one line header. Generated from label_no and spec_no. For
+  \item{label_1_en}{English label (column name) used when writing to Excel,
+        one line header. Generated from label_no and spec_no. For
         OK-planning usually the same as label_no}
   \item{label_en}{English label in short form}
   \item{spec_en}{specification of label}
-  \item{colwidth_Excel}{column width used in Excel tables given in Excel units}
-  \item{colwidth_DT}{column width used in DT tables, currently not relevant for OK-planning}
+  \item{colwidth_Excel}{column width used in Excel tables given in Excel
+        units}
+  \item{colwidth_dt}{column width used in DT tables, currently not relevant
+        for OK-planning}
   \item{colclasses}{column class usedto import character strings correctly}
   \item{colorder}{column order when saving standard data and reporting}
 }
