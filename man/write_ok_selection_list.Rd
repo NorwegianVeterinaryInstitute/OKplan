@@ -49,7 +49,7 @@ For giving alternatives to the standard table for column_standards using
 Should a line with the sum be appended? Defaults to \code{TRUE}.}
 
 \item{footnote}{[\code{character(1)}]\cr
-Footnote to appended? Defaults to \code{NULL}.}
+Footnote to appended. Defaults to \code{NULL}.}
 
 \item{footnote_heights}{[\code{integer(1)}]\cr
 Manually set row height for the footnote. Defaults to \code{NULL}.}
